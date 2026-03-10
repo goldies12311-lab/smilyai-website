@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmilyAI — Independent AI Research Lab Free AI + 3D prints</title>
+    <meta name="description" content="SmilyAI is an independent AI research lab building open, capable language models, video generation, and multimodal AI systems.">
+    <meta name="theme-color" content="#09090b">
+    <meta property="og:title" content="SmilyAI — Independent AI Research Lab">
+    <meta property="og:description" content="Building the future of open intelligence. Try our models, explore our research.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://smilyai.org">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════
+           THEME — EDIT THESE EASILY
+           ═══════════════════════════════════════════ */
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --accent: #06b6d4;
+            --bg-dark: #09090b;
+            --bg-card: #111114;
+            --bg-card-hover: #18181b;
+            --text: #fafafa;
+            --text-muted: #a1a1aa;
+            --text-dim: #71717a;
+            --border: #27272a;
+            --border-light: #3f3f46;
+            --green: #22c55e;
+            --yellow: #eab308;
+        }
+
+        /* ═══════════════════════════════════════════
+           RESET & BASE
+           ═══════════════════════════════════════════ */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        a { text-decoration: none; color: inherit; }
+        button { font-family: inherit; }
+        ::selection { background: var(--primary); color: white; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        /* ═══════════════════════════════════════════
+           NAVIGATION
+           ═══════════════════════════════════════════ */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            padding: 0 2rem; height: 64px;
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(9,9,11,0.6);
+            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+        nav.scrolled { border-bottom-color: var(--border); background: rgba(9,9,11,0.92); }
+        .nav-logo {
+            font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .nav-logo .dot {
+            width: 8px; height: 8px; border-radius: 50%; background: var(--primary);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        .nav-links { display: flex; align-items: center; gap: 1.75rem; }
+        .nav-links a {
+            font-size: 0.85rem; color: var(--text-muted); font-weight: 500;
+            transition: color 0.2s; position: relative;
+        }
+        .nav-links a:hover { color: var(--text); }
+        .nav-cta {
+            padding: 0.5rem 1.25rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+            background: var(--primary); color: white !important; transition: all 0.2s;
+            display: inline-flex; align-items: center; gap: 0.4rem;
+        }
+        .nav-cta:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 20px rgba(99,102,241,0.4); }
+
+        /* Mobile menu */
+        .nav-hamburger {
+            display: none; background: none; border: none; color: var(--text-muted);
+            cursor: pointer; padding: 0.5rem; border-radius: 8px; transition: color 0.2s;
+        }
+        .nav-hamburger:hover { color: var(--text); }
+        .mobile-menu {
+            display: none; position: fixed; top: 64px; left: 0; right: 0;
+            background: rgba(9,9,11,0.97); backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem 1.5rem; z-index: 99;
+            flex-direction: column; gap: 0.5rem;
+        }
+        .mobile-menu.open { display: flex; }
+        .mobile-menu a {
+            padding: 0.75rem 0; font-size: 0.95rem; color: var(--text-muted);
+            border-bottom: 1px solid var(--border); font-weight: 500; display: block;
+        }
+        .mobile-menu a:last-child { border-bottom: none; }
+        .mobile-menu a:hover { color: var(--text); }
+
+        /* ═══════════════════════════════════════════
+           HERO (full-width, not constrained)
+           ═══════════════════════════════════════════ */
+        .hero {
+            position: relative; min-height: 100vh; width: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+        .hero-canvas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; }
+        .hero-glow {
+            position: absolute; width: 600px; height: 600px; border-radius: 50%;
+            filter: blur(140px); opacity: 0.12; pointer-events: none; z-index: 0;
+        }
+        .hero-glow-1 { background: var(--primary); top: 10%; left: 15%; animation: float-glow 10s ease-in-out infinite; }
+        .hero-glow-2 { background: var(--accent); bottom: 15%; right: 10%; animation: float-glow 12s ease-in-out infinite reverse; }
+
+        .hero-content {
+            position: relative; z-index: 2; text-align: center; max-width: 880px; padding: 0 2rem;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.4rem 1rem; border-radius: 100px;
+            border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+            font-size: 0.78rem; color: var(--text-muted); font-weight: 500;
+            margin-bottom: 2rem;
+            opacity: 0; animation: fadeUp 0.8s 0.2s forwards;
+        }
+        .hero-badge .live-dot {
+            width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        .hero-title {
+            font-size: clamp(2.75rem, 6.5vw, 5rem); font-weight: 800; letter-spacing: -0.04em;
+            line-height: 1.08; margin-bottom: 1.5rem;
+            opacity: 0; animation: fadeUp 0.8s 0.4s forwards;
+        }
+        .hero-title .gradient {
+            background: linear-gradient(135deg, var(--primary-light), var(--accent));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-sub {
+            font-size: clamp(1rem, 1.8vw, 1.2rem); color: var(--text-muted); max-width: 600px;
+            margin: 0 auto 2.5rem; font-weight: 400; line-height: 1.75;
+            opacity: 0; animation: fadeUp 0.8s 0.6s forwards;
+        }
+        .hero-actions {
+            display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+            opacity: 0; animation: fadeUp 0.8s 0.8s forwards;
+        }
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.75rem 1.75rem; border-radius: 10px; font-size: 0.925rem; font-weight: 600;
+            cursor: pointer; border: none; transition: all 0.25s; font-family: inherit;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.35); }
+        .btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+        .btn-secondary:hover { border-color: var(--border-light); background: rgba(255,255,255,0.03); transform: translateY(-2px); }
+
+        .scroll-indicator {
+            position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+            z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+            opacity: 0; animation: fadeUp 0.8s 1.2s forwards;
+        }
+        .scroll-text {
+            font-size: 0.7rem; color: var(--text-dim); letter-spacing: 0.18em;
+            text-transform: uppercase; font-weight: 500;
+        }
+        .scroll-line {
+            width: 1px; height: 40px;
+            background: linear-gradient(to bottom, var(--border-light), transparent);
+            position: relative; overflow: hidden;
+        }
+        .scroll-line::after {
+            content: ''; position: absolute; top: -100%; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--primary-light), transparent);
+            animation: scrollDown 2s ease-in-out infinite;
+        }
+
+        /* ═══════════════════════════════════════════
+           CONSTRAINED SECTIONS
+           ═══════════════════════════════════════════ */
+        .container { max-width: 1200px; margin: 0 auto; padding: 6rem 2rem; }
+        .section-label {
+            font-size: 0.73rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.15em;
+            color: var(--primary-light); margin-bottom: 1rem;
+            display: flex; align-items: center; gap: 0.75rem;
+        }
+        .section-label::before { content: ''; width: 20px; height: 1px; background: var(--primary-light); }
+        .section-title {
+            font-size: clamp(1.85rem, 3.5vw, 2.75rem); font-weight: 800; letter-spacing: -0.03em;
+            margin-bottom: 1rem; line-height: 1.15;
+        }
+        .section-desc {
+            color: var(--text-muted); max-width: 560px; font-size: 1.02rem;
+            margin-bottom: 3.5rem; line-height: 1.75;
+        }
+
+        /* ═══════════════════════════════════════════
+           STATS BAR (full width)
+           ═══════════════════════════════════════════ */
+        .stats-bar {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 1px; background: var(--border);
+            border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+        }
+        .stat-item { padding: 2.5rem 1.5rem; text-align: center; background: var(--bg-dark); }
+        .stat-number {
+            font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.25rem;
+        }
+        .stat-number .accent { color: var(--primary-light); }
+        .stat-label {
+            font-size: 0.78rem; color: var(--text-dim); font-weight: 500;
+            text-transform: uppercase; letter-spacing: 0.08em;
+        }
+
+        /* ═══════════════════════════════════════════
+           ABOUT / MISSION
+           ═══════════════════════════════════════════ */
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+        .about-visual {
+            position: relative; aspect-ratio: 1; border-radius: 20px;
+            background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(6,182,212,0.04));
+            border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .about-visual canvas { width: 100%; height: 100%; display: block; }
+        .about-text h3 { font-size: 1.4rem; font-weight: 700; margin-bottom: 1rem; }
+        .about-text p { color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.8; font-size: 0.95rem; }
+        .about-values { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+        .value-item {
+            padding: 1.25rem; border-radius: 12px;
+            border: 1px solid var(--border); background: var(--bg-card);
+            transition: border-color 0.2s;
+        }
+        .value-item:hover { border-color: var(--border-light); }
+        .value-item h4 { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.3rem; }
+        .value-item p { font-size: 0.78rem; color: var(--text-dim); line-height: 1.5; margin-bottom: 0; }
+
+        /* ═══════════════════════════════════════════
+           PROJECTS
+           ═══════════════════════════════════════════ */
+        .projects-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem;
+        }
+        .project-card {
+            border: 1px solid var(--border); border-radius: 16px; padding: 2rem;
+            background: var(--bg-card); transition: all 0.3s ease;
+            position: relative; overflow: hidden; cursor: default;
+        }
+        .project-card::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 50%), rgba(99,102,241,0.06), transparent 60%);
+            opacity: 0; transition: opacity 0.3s; pointer-events: none;
+        }
+        .project-card:hover::before { opacity: 1; }
+        .project-card:hover { border-color: var(--border-light); transform: translateY(-3px); }
+        .project-header {
+            display: flex; align-items: flex-start; justify-content: space-between;
+            margin-bottom: 1.25rem; position: relative;
+        }
+        .project-icon {
+            width: 44px; height: 44px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+            background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(6,182,212,0.08));
+            border: 1px solid rgba(99,102,241,0.15);
+        }
+        .project-status {
+            display: inline-flex; align-items: center; gap: 0.375rem;
+            padding: 0.25rem 0.7rem; border-radius: 100px;
+            font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+        }
+        .status-active { background: rgba(34,197,94,0.1); color: #4ade80; border: 1px solid rgba(34,197,94,0.2); }
+        .status-active .sdot { background: var(--green); animation: pulse-dot 2s ease-in-out infinite; }
+        .status-progress { background: rgba(234,179,8,0.1); color: #facc15; border: 1px solid rgba(234,179,8,0.2); }
+        .status-progress .sdot { background: var(--yellow); animation: pulse-dot 2s ease-in-out infinite; }
+        .status-future { background: rgba(99,102,241,0.1); color: var(--primary-light); border: 1px solid rgba(99,102,241,0.2); }
+        .status-future .sdot { background: var(--primary); }
+        .status-retired { background: rgba(161,161,170,0.08); color: var(--text-dim); border: 1px solid rgba(161,161,170,0.12); }
+        .status-retired .sdot { background: var(--text-dim); }
+        .sdot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+        .project-name { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem; position: relative; }
+        .project-desc { color: var(--text-muted); font-size: 0.88rem; line-height: 1.7; position: relative; }
+        .project-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1.25rem; position: relative; }
+        .project-tag {
+            padding: 0.2rem 0.55rem; border-radius: 6px; font-size: 0.68rem; font-weight: 500;
+            background: rgba(255,255,255,0.03); color: var(--text-dim); border: 1px solid var(--border);
+        }
+
+        /* ═══════════════════════════════════════════
+           CTA SECTION
+           ═══════════════════════════════════════════ */
+        .cta-section { text-align: center; position: relative; }
+        .cta-section::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(ellipse at center, rgba(99,102,241,0.07), transparent 70%);
+            pointer-events: none;
+        }
+        .cta-section .section-label { justify-content: center; }
+        .cta-section .section-title { max-width: 600px; margin: 0 auto 1rem; }
+        .cta-section .section-desc { margin: 0 auto 2.5rem; text-align: center; }
+
+        /* ═══════════════════════════════════════════
+           FOOTER
+           ═══════════════════════════════════════════ */
+        footer {
+            border-top: 1px solid var(--border); padding: 2.5rem 2rem;
+            max-width: 1200px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .footer-left { font-size: 0.8rem; color: var(--text-dim); }
+        .footer-links { display: flex; gap: 1.5rem; }
+        .footer-links a { font-size: 0.8rem; color: var(--text-dim); transition: color 0.2s; }
+        .footer-links a:hover { color: var(--text-muted); }
+
+        /* ═══════════════════════════════════════════
+           ANIMATIONS
+           ═══════════════════════════════════════════ */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+        }
+        @keyframes float-glow {
+            0%, 100% { transform: translate(0, 0); } 50% { transform: translate(30px, -20px); }
+        }
+        @keyframes scrollDown {
+            0% { top: -100%; } 100% { top: 200%; }
+        }
+
+        .reveal {
+            opacity: 0; transform: translateY(30px);
+            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ═══════════════════════════════════════════
+           RESPONSIVE
+           ═══════════════════════════════════════════ */
+        @media (max-width: 900px) {
+            .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+            .about-visual { max-height: 320px; }
+        }
+        @media (max-width: 768px) {
+            nav { padding: 0 1.25rem; }
+            .nav-links { display: none; }
+            .nav-hamburger { display: block; }
+            .stats-bar { grid-template-columns: repeat(2, 1fr); }
+            .stat-item { padding: 1.75rem 1rem; }
+            .stat-number { font-size: 1.35rem; }
+            .projects-grid { grid-template-columns: 1fr; }
+            .container { padding: 4rem 1.25rem; }
+            .about-values { grid-template-columns: 1fr; }
+            footer { flex-direction: column; gap: 1.25rem; text-align: center; }
+        }
+
+        /* Noscript */
+        noscript .noscript-msg {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            text-align: center; padding: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+<noscript>
+    <div class="noscript-msg">
+        <div>
+            <h1 style="font-size:2rem;margin-bottom:1rem;">SmilyAI</h1>
+            <p style="color:#a1a1aa;">Please enable JavaScript to use this website.</p>
+        </div>
+    </div>
+</noscript>
+
+<!-- NAV -->
+<nav id="nav">
+    <a href="/" class="nav-logo"><span class="dot"></span> SmilyAI</a>
+    <div class="nav-links">
+        <a href="#research">Research</a>
+        <a href="#projects">Projects</a>
+        <a href="https://chat.smilyai.org" class="nav-cta" rel="noopener noreferrer">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            Chat with AI
+        </a>
+        <a href="https://shop.smilyai.org" class="nav-cta" rel="noopener noreferrer">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            Buy Our 3D prints!
+        </a>
+    </div>
+    <button class="nav-hamburger" id="hamburgerBtn" aria-label="Open menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+    <a href="#research">Research</a>
+    <a href="#projects">Projects</a>
+    <a href="https://chat.smilyai.org" rel="noopener noreferrer">Chat with AI →</a>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+    <div class="hero-glow hero-glow-1"></div>
+    <div class="hero-glow hero-glow-2"></div>
+    <canvas class="hero-canvas" id="heroCanvas"></canvas>
+
+    <div class="hero-content">
+        <div class="hero-badge"><span class="live-dot"></span> Independent AI Research Lab</div>
+        <h1 class="hero-title">Building the future<br>of <span class="gradient">open intelligence</span></h1>
+        <p class="hero-sub">We're a small, independent research team pushing the boundaries of language models, video generation, and multimodal AI — making powerful tools accessible to everyone.</p>
+        <div class="hero-actions">
+            <a href="https://chat.smilyai.org" class="btn btn-primary" rel="noopener noreferrer">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                Try our models
+            </a>
+            <a href="#projects" class="btn btn-secondary">View research ↓</a>
+        </div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-badge"><span class="live-dot"></span>RECENT NEWS</div>
+        <p class="hero-sub">We have teamed up with ryan chneg to make 3d stuff</p>
+    </div>
+
+    <div class="scroll-indicator">
+        <span class="scroll-text">Scroll to explore</span>
+        <div class="scroll-line"></div>
+    </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar reveal">
+    <div class="stat-item"><div class="stat-number"><span class="accent">4</span></div><div class="stat-label">Research Projects</div></div>
+    <div class="stat-item"><div class="stat-number"><span class="accent">Open</span></div><div class="stat-label">Source Commitment</div></div>
+    <div class="stat-item"><div class="stat-number"><span class="accent">LLM</span></div><div class="stat-label">Specialization</div></div>
+    <div class="stat-item"><div class="stat-number"><span class="accent">Indie</span></div><div class="stat-label">Research Lab</div></div>
+</div>
+
+<!-- ABOUT -->
+<section id="research">
+    <div class="container">
+        <div class="about-grid">
+            <div class="about-text reveal">
+                <div class="section-label">Who we are</div>
+                <h2 class="section-title">Independent research,<br>real results.</h2>
+                <p>SmilyAI is an indie AI research lab focused on building capable, efficient models without the overhead of big tech. We believe the most meaningful progress happens when small teams move fast and stay focused.</p>
+                <p>Our work spans large language models, video generation, and multimodal systems — all built with an open-first philosophy.</p>
+                <div class="about-values">
+                    <div class="value-item"><h4>🔬 Research-first</h4><p>Every product starts as a research question.</p></div>
+                    <div class="value-item"><h4>🌍 Open by default</h4><p>We share our work with the community.</p></div>
+                    <div class="value-item"><h4>⚡ Ship fast</h4><p>Small team, no bureaucracy, rapid iteration.</p></div>
+                    <div class="value-item"><h4>🎯 Focused</h4><p>Quality over quantity in everything we build.</p></div>
+                </div>
+            </div>
+            <div class="about-visual reveal">
+                <canvas id="nnCanvas"></canvas>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+    <div class="container">
+        <div class="reveal">
+            <div class="section-label">Latest Projects</div>
+            <h2 class="section-title">What we're building</h2>
+            <p class="section-desc">Our active research initiatives — from production language models to next-generation multimodal systems.</p>
+        </div>
+        <div class="projects-grid" id="projectsGrid"></div>
+    </div>
+</section>
+
+<!-- CTA -->
+<div class="container cta-section reveal">
+    <div class="section-label">Try it now</div>
+    <h2 class="section-title">Experience our models firsthand</h2>
+    <p class="section-desc">Jump into a conversation with our latest LLMs. No sign-up required — just start chatting.</p>
+    <a href="https://chat.smilyai.org" class="btn btn-primary" rel="noopener noreferrer" style="font-size:1rem;padding:0.85rem 2.25rem;">
+        Open SmilyAI Chat →
+    </a>
+    <div class="section-label">Support us, buy some cool 3D prints from our Eshop</div>
+    <h2 class="section-title">We Teamed up with RC3D labs to bring you these cool 3d prints!</h2>
+    <a href="https://shop.smilyai.org" class="btn btn-primary" rel="noopener noreferrer" style="font-size:1rem;padding:0.85rem 2.25rem;">
+        Open SmilyAI 3D Print Shop →
+    </a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div class="footer-left">© 2025 SmilyAI. Independent AI Research.</div>
+    <div class="footer-links">
+        <a href="#research">Research</a>
+        <a href="#projects">Projects</a>
+        <a href="https://chat.smilyai.org" rel="noopener noreferrer">Chat</a>
+    </div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   PROJECTS — ADD / EDIT / REMOVE PROJECTS HERE
+   ═══════════════════════════════════════════════════════ */
+const PROJECTS = [
+    {
+        name: "SmilyAI Nova LLM Series",
+        description: "Our flagship large language model family. Optimized for reasoning, instruction following, and code generation. Available now through our chat interface.",
+        status: "active",       // active | progress | future | retired
+        icon: "✦",
+        tags: ["LLM", "Reasoning", "Production"]
+    },
+    {
+        name: "DualFusion",
+        description: "A multimodal generative system that creates synchronized image and audio content from text descriptions. Currently in active development.",
+        status: "progress",
+        icon: "◐",
+        tags: ["Multimodal", "Image", "Audio"]
+    },
+    {
+        name: "FrameShot",
+        description: "Next-generation video generation model capable of producing high-fidelity video clips from natural language prompts. In early research phase.",
+        status: "future",
+        icon: "▶",
+        tags: ["Video", "Generation", "Upcoming"]
+    },
+    {
+        name: "SmilyAI Sam LLM Series",
+        description: "Our first-generation language model series. Pioneered our approach to efficient training and inference. Now succeeded by the Nova series.",
+        status: "retired",
+        icon: "◇",
+        tags: ["LLM", "Legacy", "Archived"]
+    }
+];
+/* ═══════════════════════════════════════════════════════ */
+
+const STATUS_MAP = {
+    active:   { label: 'Active',      cls: 'status-active' },
+    progress: { label: 'In Progress', cls: 'status-progress' },
+    future:   { label: 'Coming Soon', cls: 'status-future' },
+    retired:  { label: 'Retired',     cls: 'status-retired' }
+};
+
+function escapeHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+}
+
+function renderProjects() {
+    const grid = document.getElementById('projectsGrid');
+    grid.innerHTML = '';
+    PROJECTS.forEach(function(p, i) {
+        var s = STATUS_MAP[p.status] || STATUS_MAP.active;
+        var card = document.createElement('div');
+        card.className = 'project-card reveal';
+        card.style.transitionDelay = (i * 0.1) + 's';
+        card.innerHTML =
+            '<div class="project-header">' +
+                '<div class="project-icon">' + escapeHtml(p.icon) + '</div>' +
+                '<div class="project-status ' + s.cls + '"><span class="sdot"></span> ' + escapeHtml(s.label) + '</div>' +
+            '</div>' +
+            '<div class="project-name">' + escapeHtml(p.name) + '</div>' +
+            '<div class="project-desc">' + escapeHtml(p.description) + '</div>' +
+            '<div class="project-tags">' + p.tags.map(function(t) { return '<span class="project-tag">' + escapeHtml(t) + '</span>'; }).join('') + '</div>';
+        card.addEventListener('mousemove', function(e) {
+            var r = card.getBoundingClientRect();
+            card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+            card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        });
+        grid.appendChild(card);
+    });
+    // Re-observe new reveal elements
+    grid.querySelectorAll('.reveal').forEach(function(el) { observer.observe(el); });
+}
+
+/* ═══════════════════════════════════════════
+   HERO PARTICLE CANVAS (DPI-aware)
+   ═══════════════════════════════════════════ */
+(function() {
+    var c = document.getElementById('heroCanvas');
+    var ctx = c.getContext('2d');
+    if (!ctx) return;
+    var W, H, dpr, particles = [], mouse = { x: -9999, y: -9999 };
+    var COUNT = 70, CONNECT = 140, SPEED = 0.3;
+    var animId;
+
+    function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = c.offsetWidth;
+        H = c.offsetHeight;
+        c.width = W * dpr;
+        c.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function init() {
+        resize();
+        particles = [];
+        for (var i = 0; i < COUNT; i++) {
+            particles.push({
+                x: Math.random() * W, y: Math.random() * H,
+                vx: (Math.random() - 0.5) * SPEED, vy: (Math.random() - 0.5) * SPEED,
+                r: Math.random() * 1.5 + 0.5
+            });
+        }
+    }
+
+    window.addEventListener('resize', function() { resize(); });
+    c.addEventListener('mousemove', function(e) {
+        var r = c.getBoundingClientRect();
+        mouse.x = e.clientX - r.left;
+        mouse.y = e.clientY - r.top;
+    });
+    c.addEventListener('mouseleave', function() { mouse.x = -9999; mouse.y = -9999; });
+
+    function draw() {
+        ctx.clearRect(0, 0, W, H);
+        for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < 0 || p.x > W) p.vx *= -1;
+            if (p.y < 0 || p.y > H) p.vy *= -1;
+            // Clamp in bounds
+            p.x = Math.max(0, Math.min(W, p.x));
+            p.y = Math.max(0, Math.min(H, p.y));
+
+            var dm = Math.sqrt((p.x - mouse.x) * (p.x - mouse.x) + (p.y - mouse.y) * (p.y - mouse.y));
+            if (dm < 180) {
+                var angle = Math.atan2(p.y - mouse.y, p.x - mouse.x);
+                p.x += Math.cos(angle) * 0.6;
+                p.y += Math.sin(angle) * 0.6;
+            }
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+            ctx.fillStyle = 'rgba(99,102,241,0.45)';
+            ctx.fill();
+        }
+
+        for (var i = 0; i < particles.length; i++) {
+            for (var j = i + 1; j < particles.length; j++) {
+                var dx = particles[i].x - particles[j].x;
+                var dy = particles[i].y - particles[j].y;
+                var d = Math.sqrt(dx * dx + dy * dy);
+                if (d < CONNECT) {
+                    ctx.beginPath();
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.strokeStyle = 'rgba(99,102,241,' + (0.12 * (1 - d / CONNECT)) + ')';
+                    ctx.lineWidth = 0.5;
+                    ctx.stroke();
+                }
+            }
+        }
+        animId = requestAnimationFrame(draw);
+    }
+
+    init();
+    draw();
+})();
+
+/* ═══════════════════════════════════════════
+   NEURAL NET CANVAS (DPI-aware)
+   ═══════════════════════════════════════════ */
+(function() {
+    var c = document.getElementById('nnCanvas');
+    var ctx = c.getContext('2d');
+    if (!ctx) return;
+    var W, H, dpr, t = 0;
+    var layers = [4, 6, 8, 6, 4];
+
+    function resize() {
+        var parent = c.parentElement;
+        if (!parent) return;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = parent.offsetWidth;
+        H = parent.offsetHeight;
+        c.width = W * dpr;
+        c.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resize);
+    // Delay initial resize to ensure parent is laid out
+    requestAnimationFrame(function() { resize(); });
+
+    function draw() {
+        t += 0.008;
+        ctx.clearRect(0, 0, W, H);
+        if (W === 0 || H === 0) { requestAnimationFrame(draw); return; }
+
+        var padX = 50, padY = 40;
+        var lw = (W - padX * 2) / (layers.length - 1);
+        var nodes = [];
+
+        for (var li = 0; li < layers.length; li++) {
+            var count = layers[li];
+            var layerNodes = [];
+            var spacing = (H - padY * 2) / (count - 1 || 1);
+            for (var ni = 0; ni < count; ni++) {
+                layerNodes.push({
+                    x: padX + li * lw,
+                    y: padY + ni * spacing + (count === 1 ? (H - padY * 2) / 2 : 0)
+                });
+            }
+            nodes.push(layerNodes);
+        }
+
+        // Draw connections
+        for (var li = 0; li < nodes.length - 1; li++) {
+            for (var ai = 0; ai < nodes[li].length; ai++) {
+                var a = nodes[li][ai];
+                for (var bi = 0; bi < nodes[li + 1].length; bi++) {
+                    var b = nodes[li + 1][bi];
+                    var signal = (Math.sin(t * 2 + a.x * 0.01 + b.y * 0.01) + 1) / 2;
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.strokeStyle = 'rgba(99,102,241,' + (0.04 + signal * 0.1) + ')';
+                    ctx.lineWidth = 0.5 + signal * 0.5;
+                    ctx.stroke();
+                }
+            }
+        }
+
+        // Draw nodes
+        for (var li = 0; li < nodes.length; li++) {
+            for (var ni = 0; ni < nodes[li].length; ni++) {
+                var n = nodes[li][ni];
+                var pulse = (Math.sin(t * 3 + n.x * 0.02 + n.y * 0.02) + 1) / 2;
+                var r = 3 + pulse * 3;
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, r, 0, 6.2832);
+                ctx.fillStyle = 'rgba(99,102,241,' + (0.25 + pulse * 0.45) + ')';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, r + 4, 0, 6.2832);
+                ctx.fillStyle = 'rgba(99,102,241,' + (pulse * 0.08) + ')';
+                ctx.fill();
+            }
+        }
+
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+/* ═══════════════════════════════════════════
+   SCROLL REVEALS & NAV
+   ═══════════════════════════════════════════ */
+var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+        if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            observer.unobserve(e.target);
+        }
+    });
+}, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+document.querySelectorAll('.reveal').forEach(function(el) { observer.observe(el); });
+
+var navEl = document.getElementById('nav');
+window.addEventListener('scroll', function() {
+    navEl.classList.toggle('scrolled', window.scrollY > 50);
+}, { passive: true });
+
+/* Mobile menu */
+var hamburgerBtn = document.getElementById('hamburgerBtn');
+var mobileMenu = document.getElementById('mobileMenu');
+hamburgerBtn.addEventListener('click', function() {
+    mobileMenu.classList.toggle('open');
+});
+mobileMenu.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', function() { mobileMenu.classList.remove('open'); });
+});
+
+/* Render projects */
+renderProjects();
+</script>
+</body>
+</html>
